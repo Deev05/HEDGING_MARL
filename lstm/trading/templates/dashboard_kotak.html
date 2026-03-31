@@ -1,0 +1,499 @@
+<!-- templates/dashboard_kotak.html -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MARL Hedging - Kotak Neo Dashboard</title>
+    <meta http-equiv="refresh" content="5">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        /* Header */
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .header h1 {
+            color: #2c3e50;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #7f8c8d;
+            font-size: 16px;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        
+        .badge.paper { background: #f39c12; color: white; }
+        .badge.uat { background: #3498db; color: white; }
+        .badge.live { background: #e74c3c; color: white; }
+        .badge.connected { background: #27ae60; color: white; }
+        .badge.disconnected { background: #95a5a6; color: white; }
+        
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .positive { color: #27ae60; }
+        .negative { color: #e74c3c; }
+        
+        /* Charts Row */
+        .charts-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .chart-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .chart-title {
+            color: #2c3e50;
+            font-size: 18px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ecf0f1;
+        }
+        
+        /* Positions */
+        .positions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .position-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .position-symbol {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .position-qty {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        
+        .position-value {
+            font-weight: bold;
+            margin-top: 5px;
+        }
+        
+        /* Trades Table */
+        .trades-table {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            background: #34495e;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 500;
+        }
+        
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .buy { color: #27ae60; font-weight: bold; }
+        .sell { color: #e74c3c; font-weight: bold; }
+        
+        /* Mini Chart */
+        .mini-chart {
+            width: 100%;
+            height: 100px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-top: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .mini-chart-bar {
+            position: absolute;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(to top, #3498db, #9b59b6);
+            border-radius: 2px 2px 0 0;
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 20px;
+            opacity: 0.8;
+        }
+        
+        .footer a {
+            color: white;
+            text-decoration: none;
+        }
+        
+        .footer a:hover {
+            text-decoration: underline;
+        }
+        
+        .refresh-note {
+            text-align: right;
+            color: #7f8c8d;
+            margin-top: 10px;
+            font-size: 12px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .charts-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1>🚀 MARL Hedging System - Kotak Neo</h1>
+                    <p>Multi-Agent Reinforcement Learning for Indian Markets</p>
+                </div>
+                <div>
+                    <span class="badge" id="mode-badge">PAPER</span>
+                    <span class="badge" id="status-badge">disconnected</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Portfolio Value</div>
+                <div class="stat-value" id="portfolio">₹1,000,000</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">P&L</div>
+                <div class="stat-value" id="pnl">₹0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Trades</div>
+                <div class="stat-value" id="trades">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Win Rate</div>
+                <div class="stat-value" id="winrate">0%</div>
+            </div>
+        </div>
+        
+        <!-- Second Row Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Cash Balance</div>
+                <div class="stat-value" id="cash">₹1,000,000</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Positions Value</div>
+                <div class="stat-value" id="positions_value">₹0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Last Update</div>
+                <div class="stat-value" id="last_update">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Environment</div>
+                <div class="stat-value" id="environment">UAT</div>
+            </div>
+        </div>
+        
+        <!-- Charts Row -->
+        <div class="charts-row">
+            <!-- Positions Chart -->
+            <div class="chart-card">
+                <div class="chart-title">📊 Current Positions</div>
+                <div id="positions-container" class="positions-grid">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+            
+            <!-- Performance Metrics -->
+            <div class="chart-card">
+                <div class="chart-title">📈 Performance Metrics</div>
+                <div style="padding: 10px;">
+                    <div style="margin-bottom: 15px;">
+                        <div style="color: #7f8c8d;">Average Trade</div>
+                        <div style="font-size: 20px; font-weight: bold;" id="avg-trade">₹0</div>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <div style="color: #7f8c8d;">Largest Win</div>
+                        <div style="font-size: 20px; font-weight: bold; color: #27ae60;" id="largest-win">₹0</div>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <div style="color: #7f8c8d;">Largest Loss</div>
+                        <div style="font-size: 20px; font-weight: bold; color: #e74c3c;" id="largest-loss">₹0</div>
+                    </div>
+                </div>
+                
+                <!-- Mini price chart (simulated) -->
+                <div class="mini-chart" id="mini-chart">
+                    <!-- Will be populated by JS -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Trades Table -->
+        <div class="trades-table">
+            <h2 style="color: #2c3e50; margin-bottom: 20px;">📝 Recent Trades</h2>
+            <table id="trades-table">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Symbol</th>
+                        <th>Type</th>
+                        <th>Quantity</th>
+                        <th>Price</th>
+                        <th>Value</th>
+                        <th>P&L</th>
+                    </tr>
+                </thead>
+                <tbody id="trades-body">
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="refresh-note">
+            🔄 Auto-refreshes every 5 seconds
+        </div>
+        
+        <div class="footer">
+            <p>Powered by Kotak Neo API | <a href="#" onclick="window.location.reload()">Refresh</a></p>
+        </div>
+    </div>
+    
+    <script>
+        // Fetch and update data
+        async function fetchData() {
+            try {
+                // Fetch status
+                const statusRes = await fetch('/api/status');
+                const status = await statusRes.json();
+                
+                // Update header badges
+                document.getElementById('mode-badge').textContent = status.mode || 'PAPER';
+                document.getElementById('mode-badge').className = 'badge ' + (status.mode || 'paper').toLowerCase();
+                
+                document.getElementById('status-badge').textContent = status.connection_status || 'disconnected';
+                document.getElementById('status-badge').className = 'badge ' + (status.connection_status || 'disconnected');
+                
+                document.getElementById('environment').textContent = (status.environment || 'uat').toUpperCase();
+                
+                // Update stats
+                const portfolio = (status.cash || 0) + (status.pnl || 0);
+                document.getElementById('portfolio').textContent = `₹${portfolio.toLocaleString()}`;
+                document.getElementById('pnl').textContent = `₹${(status.pnl || 0).toLocaleString()}`;
+                document.getElementById('pnl').className = (status.pnl || 0) >= 0 ? 'stat-value positive' : 'stat-value negative';
+                document.getElementById('cash').textContent = `₹${(status.cash || 0).toLocaleString()}`;
+                document.getElementById('last_update').textContent = 
+                    status.last_update ? new Date(status.last_update).toLocaleTimeString() : '-';
+                
+                // Fetch positions
+                const posRes = await fetch('/api/positions');
+                const pos = await posRes.json();
+                
+                document.getElementById('positions_value').textContent = `₹${(pos.total_value || 0).toLocaleString()}`;
+                document.getElementById('trades').textContent = pos.count || 0;
+                
+                // Display positions
+                const positionsContainer = document.getElementById('positions-container');
+                positionsContainer.innerHTML = '';
+                
+                if (pos.positions && Object.keys(pos.positions).length > 0) {
+                    for (const [symbol, qty] of Object.entries(pos.positions)) {
+                        if (qty !== 0) {
+                            const value = qty * 100; // Simplified
+                            const div = document.createElement('div');
+                            div.className = 'position-item';
+                            div.innerHTML = `
+                                <div class="position-symbol">${symbol}</div>
+                                <div class="position-qty">Quantity: ${qty}</div>
+                                <div class="position-value ${value >= 0 ? 'positive' : 'negative'}">
+                                    ₹${value.toLocaleString()}
+                                </div>
+                            `;
+                            positionsContainer.appendChild(div);
+                        }
+                    }
+                } else {
+                    positionsContainer.innerHTML = '<div style="color: #7f8c8d; padding: 20px; text-align: center;">No open positions</div>';
+                }
+                
+                // Fetch trades
+                const tradesRes = await fetch('/api/trades');
+                const trades = await tradesRes.json();
+                
+                // Fetch metrics
+                const metricsRes = await fetch('/api/metrics');
+                const metrics = await metricsRes.json();
+                
+                document.getElementById('winrate').textContent = `${metrics.win_rate || 0}%`;
+                document.getElementById('avg-trade').textContent = `₹${(metrics.avg_trade || 0).toLocaleString()}`;
+                document.getElementById('largest-win').textContent = `₹${(metrics.largest_win || 0).toLocaleString()}`;
+                document.getElementById('largest-loss').textContent = `₹${(metrics.largest_loss || 0).toLocaleString()}`;
+                
+                // Populate trades table
+                const tbody = document.getElementById('trades-body');
+                tbody.innerHTML = '';
+                
+                if (trades.trades && trades.trades.length > 0) {
+                    trades.trades.slice(-10).reverse().forEach(trade => {
+                        const row = tbody.insertRow();
+                        const pnl = trade.pnl || 0;
+                        row.innerHTML = `
+                            <td>${new Date(trade.timestamp).toLocaleTimeString()}</td>
+                            <td><strong>${trade.symbol}</strong></td>
+                            <td class="${trade.transaction_type === 'BUY' ? 'buy' : 'sell'}">
+                                ${trade.transaction_type}
+                            </td>
+                            <td>${trade.shares}</td>
+                            <td>₹${trade.price.toFixed(2)}</td>
+                            <td>₹${(trade.shares * trade.price).toLocaleString()}</td>
+                            <td class="${pnl >= 0 ? 'positive' : 'negative'}">
+                                ₹${pnl.toFixed(2)}
+                            </td>
+                        `;
+                    });
+                } else {
+                    const row = tbody.insertRow();
+                    row.innerHTML = '<td colspan="7" style="text-align: center;">No trades yet</td>';
+                }
+                
+                // Update mini chart
+                updateMiniChart(trades.trades || []);
+                
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            }
+        }
+        
+        function updateMiniChart(trades) {
+            const chart = document.getElementById('mini-chart');
+            chart.innerHTML = '';
+            
+            if (trades.length === 0) return;
+            
+            // Get last 20 trades for chart
+            const recent = trades.slice(-20);
+            const maxPnl = Math.max(...recent.map(t => Math.abs(t.pnl || 0))) || 1;
+            
+            recent.forEach((trade, i) => {
+                const bar = document.createElement('div');
+                bar.className = 'mini-chart-bar';
+                
+                const pnl = trade.pnl || 0;
+                const height = Math.abs(pnl) / maxPnl * 80; // Max 80px
+                
+                bar.style.left = `${i * 6 + 10}px`;
+                bar.style.height = `${Math.max(5, height)}px`;
+                bar.style.background = pnl >= 0 ? 
+                    'linear-gradient(to top, #27ae60, #2ecc71)' : 
+                    'linear-gradient(to top, #e74c3c, #c0392b)';
+                
+                chart.appendChild(bar);
+            });
+        }
+        
+        // Fetch every 5 seconds
+        setInterval(fetchData, 5000);
+        fetchData(); // Initial fetch
+    </script>
+</body>
+</html>

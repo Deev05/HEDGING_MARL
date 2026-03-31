@@ -1,0 +1,10 @@
+gym
+numpy
+torch
+matplotlib
+seaborn
+pandas
+scipy
+tqdm
+yfinance
+alpaca-trade-api

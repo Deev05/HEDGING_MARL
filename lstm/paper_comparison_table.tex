@@ -1,0 +1,17 @@
+\begin{table}
+\caption{Performance Comparison of Hedging Strategies on Indian Market Data}
+\label{tab:comparison}
+\begin{tabular}{lcccccc}
+\toprule
+ & final_pnl & sharpe_ratio & avg_hedge_error & max_drawdown & win_rate & num_trades \\
+Strategy &  &  &  &  &  &  \\
+\midrule
+Do_Nothing & $8,457 & 0.573500 & 41.916100 & 0.0\% & 50.0\% & 1 \\
+Static_Hedge & $8,457 & 0.573500 & 41.916100 & 0.0\% & 50.0\% & 1 \\
+Delta_Neutral & $8,741 & 0.350400 & 0.116600 & 0.0\% & 50.0\% & 93 \\
+Black_Scholes & $8,628 & 0.346100 & 0.000000 & 0.0\% & 50.0\% & 247 \\
+Deep_Hedging & $-1,109 & -0.959600 & 97.077900 & 0.0\% & 50.0\% & 24 \\
+MARL_Hedger & $-4,132 & -0.187400 & 37.667100 & 2.5\% & 70.0\% & 248 \\
+\bottomrule
+\end{tabular}
+\end{table}
